@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusWhisper — Westbrook University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <!-- React + ReactDOM + Babel (for in-browser JSX) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --card: #1a1a24; --card-hover: #20202e;
+      --border: rgba(255,255,255,0.07); --border-bright: rgba(255,255,255,0.14);
+      --text: #e8e8f0; --muted: #7070a0;
+      --accent: #b06bff; --accent2: #ff6b9d; --accent3: #6bf5ff;
+      --green: #6bff9d; --yellow: #ffd46b;
+      --crush: #ff6b9d; --funny: #ffd46b; --rant: #ff7a6b; --missed: #6bf5ff;
+      --font-head: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif;
+      --radius: 16px; --glow: 0 0 30px rgba(176,107,255,0.15);
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    .app { min-height: 100vh; position: relative; }
+    .noise { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4; }
+    .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
+    .orb1 { width: 500px; height: 500px; background: rgba(176,107,255,0.07); top: -100px; left: -100px; }
+    .orb2 { width: 400px; height: 400px; background: rgba(255,107,157,0.06); bottom: 0; right: -80px; }
+    .orb3 { width: 300px; height: 300px; background: rgba(107,245,255,0.04); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+    /* AUTH */
+    .auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; position: relative; z-index: 1; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border-bright); border-radius: 24px;
+      padding: 40px; box-shadow: var(--glow), 0 40px 80px rgba(0,0,0,0.6); animation: fadeUp 0.5s ease; }
+    .auth-logo { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+    .auth-toggle { display: flex; gap: 4px; background: var(--surface); border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+    .auth-toggle button { flex: 1; padding: 8px; border: none; border-radius: 8px; font-family: var(--font-body); font-size: 14px; cursor: pointer;
+      background: transparent; color: var(--muted); transition: all 0.2s; }
+    .auth-toggle button.active { background: var(--card-hover); color: var(--text); }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500; }
+    .field input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; color: var(--text); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color 0.2s; }
+    .field input:focus { border-color: var(--accent); }
+    .field input::placeholder { color: var(--muted); }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px;
+      border: none; border-radius: 12px; font-family: var(--font-head); font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; letter-spacing: 0.02em; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(176,107,255,0.35); }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--border-bright); background: var(--card-hover); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; width: auto; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .invite-row { display: flex; gap: 8px; }
+    .invite-row .field { flex: 1; margin: 0; }
+    .college-badge { background: linear-gradient(135deg, rgba(176,107,255,0.15), rgba(255,107,157,0.15));
+      border: 1px solid rgba(176,107,255,0.3); border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+    /* LAYOUT */
+    .layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+    .sidebar { width: 240px; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px;
+      border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-logo { font-family: var(--font-head); font-size: 20px; font-weight: 800; padding: 8px 12px; margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; font-weight: 500; transition: all 0.18s; color: var(--muted); border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: var(--surface); color: var(--text); }
+    .nav-item.active { background: rgba(176,107,255,0.12); color: var(--accent); }
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 16px 12px 6px; font-weight: 600; }
+    .user-bubble { margin-top: auto; background: var(--surface); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; font-family: var(--font-head); color: #fff; flex-shrink: 0; }
+    .user-info { flex: 1; overflow: hidden; }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-college { font-size: 11px; color: var(--muted); }
+    .main { flex: 1; max-width: 680px; padding: 32px 24px; }
+    .right-panel { width: 280px; padding: 24px 16px; border-left: 1px solid var(--border); }
+
+    /* FEED */
+    .feed-header { margin-bottom: 24px; }
+    .feed-title { font-family: var(--font-head); font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+    .feed-sub { color: var(--muted); font-size: 14px; }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .cat-chip { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.18s; font-family: var(--font-body); }
+    .cat-chip.all { background: rgba(176,107,255,0.12); color: var(--accent); border-color: rgba(176,107,255,0.25); }
+    .cat-chip.all.active, .cat-chip.all:hover { background: var(--accent); color: #fff; }
+    .cat-chip.Crush { background: rgba(255,107,157,0.1); color: var(--crush); border-color: rgba(255,107,157,0.2); }
+    .cat-chip.Crush.active, .cat-chip.Crush:hover { background: var(--crush); color: #fff; }
+    .cat-chip.Funny { background: rgba(255,212,107,0.1); color: var(--funny); border-color: rgba(255,212,107,0.2); }
+    .cat-chip.Funny.active, .cat-chip.Funny:hover { background: var(--funny); color: #000; }
+    .cat-chip.Rant { background: rgba(255,122,107,0.1); color: var(--rant); border-color: rgba(255,122,107,0.2); }
+    .cat-chip.Rant.active, .cat-chip.Rant:hover { background: var(--rant); color: #fff; }
+    .cat-chip.Missed { background: rgba(107,245,255,0.1); color: var(--missed); border-color: rgba(107,245,255,0.2); }
+    .cat-chip.Missed.active, .cat-chip.Missed:hover { background: var(--missed); color: #000; }
+
+    /* CARDS */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+      margin-bottom: 16px; transition: all 0.2s; animation: fadeUp 0.3s ease; }
+    .card:hover { border-color: var(--border-bright); background: var(--card-hover); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .anon-id { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .anon-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .cat-tag { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .cat-tag.Crush { background: rgba(255,107,157,0.15); color: var(--crush); }
+    .cat-tag.Funny { background: rgba(255,212,107,0.15); color: var(--funny); }
+    .cat-tag.Rant { background: rgba(255,122,107,0.15); color: var(--rant); }
+    .cat-tag.Missed { background: rgba(107,245,255,0.15); color: var(--missed); }
+    .card-text { font-size: 15px; line-height: 1.65; color: var(--text); margin-bottom: 16px; }
+    .card-actions { display: flex; align-items: center; gap: 4px; }
+    .action-btn { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; border: none;
+      background: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: var(--font-body); }
+    .action-btn:hover { background: var(--surface); color: var(--text); }
+    .action-btn.liked { color: var(--accent2); }
+    .time-stamp { margin-left: auto; font-size: 12px; color: var(--muted); }
+    .top-badge { background: linear-gradient(135deg, rgba(255,212,107,0.2), rgba(255,107,157,0.15));
+      border: 1px solid rgba(255,212,107,0.3); border-radius: 6px; padding: 2px 8px;
+      font-size: 10px; font-weight: 700; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* COMMENTS */
+    .comments-section { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
+    .comment { display: flex; gap: 10px; margin-bottom: 12px; }
+    .comment-body { flex: 1; background: var(--surface); border-radius: 10px; padding: 10px 12px; }
+    .comment-anon { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .comment-text { font-size: 13px; line-height: 1.5; }
+    .comment-input-row { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; }
+    .comment-input:focus { border-color: var(--accent); }
+
+    /* COMPOSER */
+    .composer { background: var(--card); border: 1px solid var(--border-bright); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+    .composer-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .composer textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+      resize: none; outline: none; min-height: 100px; transition: border-color 0.2s; }
+    .composer textarea:focus { border-color: var(--accent); }
+    .composer-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; flex-wrap: wrap; gap: 10px; }
+    .cat-select { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-select button { padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; background: var(--surface); color: var(--muted); transition: all 0.15s; font-family: var(--font-body); }
+    .cat-select button.sel-Crush { background: rgba(255,107,157,0.15); color: var(--crush); border-color: rgba(255,107,157,0.3); }
+    .cat-select button.sel-Funny { background: rgba(255,212,107,0.15); color: var(--funny); border-color: rgba(255,212,107,0.3); }
+    .cat-select button.sel-Rant  { background: rgba(255,122,107,0.15); color: var(--rant);  border-color: rgba(255,122,107,0.3); }
+    .cat-select button.sel-Missed{ background: rgba(107,245,255,0.15); color: var(--missed);border-color: rgba(107,245,255,0.3); }
+    .ai-gen-btn { display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px;
+      border: 1px solid rgba(176,107,255,0.3); background: rgba(176,107,255,0.1); color: var(--accent);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: var(--font-body); }
+    .ai-gen-btn:hover { background: rgba(176,107,255,0.2); }
+    .ai-gen-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* RIGHT PANEL */
+    .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .panel-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; color: var(--text); }
+    .trending-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .trending-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .trending-num { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--muted); width: 24px; flex-shrink: 0; }
+    .trending-text { font-size: 13px; line-height: 1.4; color: var(--text); flex: 1; }
+    .trending-likes { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* POLL */
+    .poll-option { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+      margin-bottom: 8px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+    .poll-option:hover { border-color: var(--accent); }
+    .poll-bar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(176,107,255,0.12); transition: width 0.5s ease; border-radius: 10px; }
+    .poll-label { position: relative; z-index: 1; font-size: 14px; display: flex; justify-content: space-between; }
+    .poll-pct { font-weight: 700; font-size: 13px; color: var(--accent); }
+
+    /* CRUSH MATCH */
+    .crush-match { background: linear-gradient(135deg, rgba(255,107,157,0.12), rgba(176,107,255,0.1));
+      border: 1px solid rgba(255,107,157,0.25); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .crush-input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,107,157,0.2); border-radius: 10px;
+      padding: 10px 12px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; margin-bottom: 10px; }
+    .crush-input::placeholder { color: var(--muted); }
+    .match-msg { background: rgba(107,255,157,0.1); border: 1px solid rgba(107,255,157,0.25); border-radius: 10px;
+      padding: 12px; font-size: 13px; color: var(--green); text-align: center; animation: fadeUp 0.4s ease; }
+
+    /* MODALS */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn 0.2s ease; }
+    .modal { background: var(--card); border: 1px solid var(--border-bright); border-radius: 20px; padding: 28px;
+      width: 100%; max-width: 440px; box-shadow: 0 40px 80px rgba(0,0,0,0.6); animation: fadeUp 0.3s ease; }
+    .modal-title { font-family: var(--font-head); font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .report-option { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 8px; cursor: pointer; font-size: 14px; transition: all 0.15s; }
+    .report-option:hover { border-color: var(--rant); color: var(--rant); }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse   { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .loading-dots span { display: inline-block; animation: pulse 1.2s ease infinite; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty h3 { font-family: var(--font-head); font-size: 18px; color: var(--text); margin-bottom: 6px; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--card);
+      border: 1px solid var(--border-bright); border-radius: 12px; padding: 12px 20px; font-size: 14px; font-weight: 500;
+      box-shadow: var(--glow), 0 16px 40px rgba(0,0,0,0.5); z-index: 200; animation: fadeUp 0.3s ease; white-space: nowrap; }
+    .toast.success { border-color: rgba(107,255,157,0.4); color: var(--green); }
+    .toast.error   { border-color: rgba(255,122,107,0.4); color: var(--rant); }
+
+    /* API KEY BANNER */
+    .api-banner { background: rgba(255,212,107,0.08); border: 1px solid rgba(255,212,107,0.25); border-radius: 10px;
+      padding: 10px 14px; font-size: 12px; color: var(--yellow); margin-bottom: 14px; line-height: 1.5; }
+    .api-banner input { background: var(--surface); border: 1px solid rgba(255,212,107,0.3); border-radius: 6px;
+      padding: 5px 9px; color: var(--text); font-family: var(--font-body); font-size: 12px; outline: none; width: 100%; margin-top: 6px; }
+
+    @media (max-width: 900px) { .right-panel { display: none; } .sidebar { width: 200px; } }
+    @media (max-width: 640px) { .sidebar { display: none; } .main { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ─── Config ───────────────────────────────────────────────────────────────
+    const COLLEGE = { name: "Westbrook University", domain: "@westbrook.edu", code: "WBK2025" };
+    const CATS = ["Crush","Funny","Rant","Missed"];
+    const CAT_EMOJI = { Crush:"💜", Funny:"😂", Rant:"🔥", Missed:"👀" };
+    const ANON_NAMES = ["Ghost Writer","Shadow","Incognito","Anonymous","Phantom","Whisper","Mystery","Enigma","Specter","Cipher","Mirage","Echo","Nova","Vortex","Nebula"];
+    const COLORS = ["#b06bff","#ff6b9d","#6bf5ff","#ffd46b","#6bff9d","#ff7a6b","#7ab8ff","#ff9d6b"];
+    const timeAgo = ts => {
+      const d = Date.now()-ts, m = 60000, h = 3600000;
+      if(d<m) return "just now"; if(d<h) return `${Math.floor(d/m)}m ago`;
+      if(d<h*24) return `${Math.floor(d/h)}h ago`; return `${Math.floor(d/(h*24))}d ago`;
+    };
+    const uid = () => Math.random().toString(36).slice(2,10);
+    const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+    const SEED_POSTS = [
+      { id:"p1", text:"To the guy in the red hoodie at the library on Tuesday who kept looking my way — I noticed you too. I was the one with the yellow sticky notes everywhere. Say hi?", cat:"Missed", anon:"Echo", color:"#6bf5ff", likes:42, likedBy:[], comments:[{id:"c1",anon:"Ghost Writer",color:"#b06bff",text:"This is so cute, I hope you find each other 🥺",ts:Date.now()-3600000}], ts:Date.now()-7200000, reported:false, topBadge:true },
+      { id:"p2", text:"I've been in love with my study partner for two semesters and literally every time she says 'good job on the notes' my heart explodes. I am so not okay.", cat:"Crush", anon:"Phantom", color:"#ff6b9d", likes:78, likedBy:[], comments:[], ts:Date.now()-14400000, reported:false, topBadge:true },
+      { id:"p3", text:"Professor C giving a pop quiz on the ONE day I was going to actually leave early. Campus karma is real and it hates me personally.", cat:"Rant", anon:"Vortex", color:"#ff7a6b", likes:134, likedBy:[], comments:[{id:"c2",anon:"Cipher",color:"#ffd46b",text:"Literally happened to me last week lmaooo",ts:Date.now()-1800000}], ts:Date.now()-21600000, reported:false, topBadge:false },
+      { id:"p4", text:"Accidentally called my professor 'mom' during office hours today. I gathered my stuff and walked out. I am not going back.", cat:"Funny", anon:"Mirage", color:"#ffd46b", likes:256, likedBy:[], comments:[], ts:Date.now()-43200000, reported:false, topBadge:true },
+      { id:"p5", text:"Finals anxiety but make it fashion — I've been wearing the same hoodie for 4 days and I genuinely think it's absorbed enough caffeine to become sentient.", cat:"Funny", anon:"Nebula", color:"#7ab8ff", likes:91, likedBy:[], comments:[], ts:Date.now()-86400000, reported:false, topBadge:false },
+    ];
+    const SEED_POLL = { id:"poll1", q:"Most stressful week this semester?", opts:["Midterms week","Finals week","The week after spring break","Registration week"], votes:[12,45,8,20], userVote:null };
+
+    // ─── Anthropic API (user provides key in UI) ──────────────────────────────
+    let userApiKey = "";
+    async function callClaude(prompt) {
+      if(!userApiKey) throw new Error("No API key");
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "x-api-key": userApiKey, "anthropic-version":"2023-06-01" },
+        body: JSON.stringify({ model:"claude-opus-4-5", max_tokens:300,
+          system:"You are a college student writing short authentic anonymous social media posts. Write in a casual relatable college voice. Be witty emotional or funny as appropriate. Keep it 1-3 sentences. No hashtags. Output only the post text with no quotes or labels.",
+          messages:[{role:"user",content:prompt}]
+        })
+      });
+      const d = await r.json();
+      if(d.error) throw new Error(d.error.message);
+      return d.content?.[0]?.text || "";
+    }
+
+    // ─── App Root ─────────────────────────────────────────────────────────────
+    function App() {
+      const [page, setPage] = useState("auth");
+      const [user, setUser] = useState(null);
+      const [posts, setPosts] = useState(SEED_POSTS);
+      const [poll, setPoll] = useState(SEED_POLL);
+      const [crushName, setCrushName] = useState("");
+      const [crushMatch, setCrushMatch] = useState(undefined);
+      const [nav, setNav] = useState("feed");
+      const [catFilter, setCatFilter] = useState("all");
+      const [toast, setToast] = useState(null);
+      const [reportModal, setReportModal] = useState(null);
+
+      const showToast = (msg, type="success") => {
+        setToast({msg,type}); setTimeout(()=>setToast(null),3000);
+      };
+
+      const handleLogin = u => { setUser(u); setPage("app"); };
+
+      const handleLike = id => {
+        setPosts(ps => ps.map(p => {
+          if(p.id!==id) return p;
+          const liked = p.likedBy.includes(user.id);
+          return {...p, likes:liked?p.likes-1:p.likes+1, likedBy:liked?p.likedBy.filter(x=>x!==user.id):[...p.likedBy,user.id]};
+        }));
+      };
+
+      const handleAddPost = post => { setPosts(ps=>[post,...ps]); showToast("Posted anonymously! 🎭"); };
+
+      const handleComment = (postId,text) => {
+        setPosts(ps=>ps.map(p=>p.id!==postId?p:{...p,comments:[...p.comments,{id:uid(),anon:pick(ANON_NAMES),color:pick(COLORS),text,ts:Date.now()}]}));
+      };
+
+      const handleReport = reason => {
+        setPosts(ps=>ps.map(p=>p.id===reportModal?{...p,reported:true}:p));
+        setReportModal(null); showToast("Reported — our team will review this.","error");
+      };
+
+      const handleVote = i => {
+        setPoll(p=>{ if(p.userVote!==null) return p; const votes=[...p.votes]; votes[i]++; return {...p,votes,userVote:i}; });
+      };
+
+      const handleCrushSubmit = () => {
+        if(!crushName.trim()) return;
+        const matched = Math.random()<0.25;
+        setCrushMatch(matched?crushName:null);
+        setTimeout(()=>{setCrushMatch(undefined);setCrushName("");},6000);
+        if(matched) showToast("💜 It's a match! Check your inbox.");
+        else showToast("Crush registered anonymously 💌");
+      };
+
+      const filtered = catFilter==="all"?posts:posts.filter(p=>p.cat===catFilter);
+      const topPosts = [...posts].sort((a,b)=>b.likes-a.likes).slice(0,3);
+
+      return (
+        <div className="app">
+          <div className="noise"/>
+          <div className="orb orb1"/><div className="orb orb2"/><div className="orb orb3"/>
+          {page==="auth" && <AuthPage college={COLLEGE} onLogin={handleLogin}/>}
+          {page==="app" && (
+            <div className="layout">
+              <Sidebar nav={nav} setNav={setNav} user={user} onLogout={()=>setPage("auth")}/>
+              <div className="main">
+                {nav==="feed"    && <FeedPage posts={filtered} catFilter={catFilter} setCatFilter={setCatFilter} onLike={handleLike} onComment={handleComment} onReport={setReportModal} onAddPost={handleAddPost} userId={user.id} showToast={showToast}/>}
+                {nav==="daily"   && <DailyPage topPosts={topPosts} onLike={handleLike} onComment={handleComment} userId={user.id} onReport={setReportModal}/>}
+                {nav==="polls"   && <PollsPage poll={poll} onVote={handleVote} showToast={showToast}/>}
+                {nav==="crush"   && <CrushPage crushName={crushName} setCrushName={setCrushName} onSubmit={handleCrushSubmit} matchResult={crushMatch}/>}
+                {nav==="profile" && <ProfilePage user={user} posts={posts.filter(p=>p.userId===user.id)}/>}
+              </div>
+              <div className="right-panel">
+                <div className="panel-card">
+                  <div className="panel-title">🔥 Today's Top</div>
+                  {topPosts.map((p,i)=>(
+                    <div key={p.id} className="trending-item" onClick={()=>setNav("daily")}>
+                      <div className="trending-num">{i+1}</div>
+                      <div><div className="trending-text">{p.text.slice(0,70)}…</div>
+                      <div className="trending-likes">♥ {p.likes} · {CAT_EMOJI[p.cat]} {p.cat}</div></div>
+                    </div>
+                  ))}
+                </div>
+                <PollWidget poll={poll} onVote={handleVote}/>
+                <div className="panel-card" style={{background:"linear-gradient(135deg,rgba(255,107,157,0.08),rgba(176,107,255,0.06))",borderColor:"rgba(255,107,157,0.2)"}}>
+                  <div className="panel-title" style={{color:"var(--crush)"}}>💜 Crush Match</div>
+                  <p style={{fontSize:13,color:"var(--muted)",marginBottom:10,lineHeight:1.5}}>Enter someone's name. If they enter yours too — it's a match!</p>
+                  <input className="crush-input" placeholder="Their first name..." value={crushName} onChange={e=>setCrushName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handleCrushSubmit()}/>
+                  <button className="btn btn-primary btn-sm" style={{width:"100%",marginTop:4}} onClick={handleCrushSubmit}>Send 🤫</button>
+                </div>
+              </div>
+            </div>
+          )}
+          {reportModal && <ReportModal onClose={()=>setReportModal(null)} onReport={handleReport}/>}
+          {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
+        </div>
+      );
+    }
+
+    // ─── Auth ─────────────────────────────────────────────────────────────────
+    function AuthPage({college,onLogin}) {
+      const [mode,setMode] = useState("login");
+      const [email,setEmail] = useState("");
+      const [invite,setInvite] = useState("");
+      const [pw,setPw] = useState("");
+      const [err,setErr] = useState("");
+      const [loading,setLoading] = useState(false);
+      const [apiKey,setApiKey] = useState("");
+
+      const handle = e => {
+        e.preventDefault(); setErr(""); setLoading(true);
+        setTimeout(()=>{
+          const byEmail = email.endsWith(college.domain);
+          const byInvite = invite.toUpperCase()===college.code;
+          if(!byEmail&&!byInvite){ setErr(`Use a ${college.domain} email or invite code "${college.code}".`); setLoading(false); return; }
+          if(apiKey) userApiKey = apiKey;
+          const anonNum = Math.floor(Math.random()*900+100);
+          onLogin({id:uid(),email:byEmail?email:`invite_${uid()}`,anonLabel:`${pick(ANON_NAMES)} #${anonNum}`,color:pick(COLORS)});
+        },900);
+      };
+
+      return (
+        <div className="auth-wrap">
+          <div className="auth-card">
+            <div className="auth-logo">CampusWhisper</div>
+            <div className="auth-sub">The anonymous voice of {college.name}</div>
+            <div className="college-badge">🎓 {college.name} — Private Campus Network</div>
+            <div className="auth-toggle">
+              <button className={mode==="login"?"active":""} onClick={()=>setMode("login")}>Login</button>
+              <button className={mode==="join"?"active":""} onClick={()=>setMode("join")}>Join</button>
+            </div>
+            <form onSubmit={handle}>
+              <div className="field"><label>College Email</label>
+                <input type="email" placeholder={`yourname${college.domain}`} value={email} onChange={e=>setEmail(e.target.value)}/></div>
+              <div className="divider">or</div>
+              <div className="invite-row">
+                <div className="field"><label>Invite Code</label>
+                  <input placeholder={`Try: ${college.code}`} value={invite} onChange={e=>setInvite(e.target.value)}/></div>
+              </div>
+              {mode==="join"&&<div className="field" style={{marginTop:16}}><label>Password</label>
+                <input type="password" placeholder="Choose a password" value={pw} onChange={e=>setPw(e.target.value)}/></div>}
+              <div className="api-banner">
+                ✦ Optional: Add your Anthropic API key to enable AI post generation
+                <input type="password" placeholder="sk-ant-..." value={apiKey} onChange={e=>setApiKey(e.target.value)}/>
+              </div>
+              {err&&<p style={{color:"var(--rant)",fontSize:13,marginBottom:12}}>{err}</p>}
+              <button className="btn btn-primary" type="submit" disabled={loading}>
+                {loading?<span className="loading-dots"><span>●</span><span>●</span><span>●</span></span>:mode==="login"?"Enter Campus →":"Create Account →"}
+              </button>
+            </form>
+            <p style={{fontSize:12,color:"var(--muted)",textAlign:"center",marginTop:16,lineHeight:1.6}}>
+              Your posts are always anonymous. We never share your identity.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── Sidebar ──────────────────────────────────────────────────────────────
+    function Sidebar({nav,setNav,user,onLogout}) {
+      const links=[{id:"feed",icon:"✦",label:"Feed"},{id:"daily",icon:"🔥",label:"Daily Top"},{id:"polls",icon:"📊",label:"Polls"},{id:"crush",icon:"💜",label:"Crush Match"},{id:"profile",icon:"◎",label:"My Posts"}];
+      return (
+        <nav className="sidebar">
+          <div className="sidebar-logo">CampusWhisper</div>
+          <div className="sidebar-section">Campus</div>
+          {links.map(l=>(
+            <button key={l.id} className={`nav-item ${nav===l.id?"active":""}`} onClick={()=>setNav(l.id)}>
+              <span className="nav-icon">{l.icon}</span>{l.label}
+            </button>
+          ))}
+          <div className="user-bubble">
+            <div className="avatar" style={{background:user.color}}>{user.anonLabel[0]}</div>
+            <div className="user-info"><div className="user-name">Anonymous</div><div className="user-college">Westbrook Univ.</div></div>
+            <button onClick={onLogout} style={{background:"none",border:"none",color:"var(--muted)",cursor:"pointer",fontSize:16}} title="Logout">⟵</button>
+          </div>
+        </nav>
+      );
+    }
+
+    // ─── Feed ─────────────────────────────────────────────────────────────────
+    function FeedPage({posts,catFilter,setCatFilter,onLike,onComment,onReport,onAddPost,userId,showToast}) {
+      return (
+        <>
+          <div className="feed-header"><div className="feed-title">What's happening on campus?</div><div className="feed-sub">Anonymous confessions, stories & thoughts</div></div>
+          <Composer onPost={onAddPost} userId={userId} showToast={showToast}/>
+          <div className="cats">
+            {["all",...CATS].map(c=>(
+              <button key={c} className={`cat-chip ${c} ${catFilter===c?"active":""}`} onClick={()=>setCatFilter(c)}>
+                {c==="all"?"✦ All":`${CAT_EMOJI[c]} ${c}`}
+              </button>
+            ))}
+          </div>
+          {posts.filter(p=>!p.reported).length===0&&<EmptyState cat={catFilter}/>}
+          {posts.filter(p=>!p.reported).map(p=>(
+            <PostCard key={p.id} post={p} onLike={onLike} onComment={onComment} onReport={onReport} liked={p.likedBy.includes(userId)}/>
+          ))}
+        </>
+      );
+    }
+
+    // ─── Composer ─────────────────────────────────────────────────────────────
+    function Composer({onPost,userId,showToast}) {
+      const [text,setText] = useState("");
+      const [cat,setCat] = useState("Funny");
+      const [gen,setGen] = useState(false);
+      const [open,setOpen] = useState(false);
+
+      const generate = async () => {
+        if(!userApiKey){ showToast("Add an Anthropic API key on the login screen to use AI generation","error"); return; }
+        setGen(true); setOpen(true);
+        try {
+          const prompts = {
+            Crush:"Write a short anonymous college crush confession. Nervous sweet with a specific detail about a person or campus location.",
+            Funny:"Write a short funny relatable college moment. Embarrassing or absurd like calling a prof mom or going to the wrong class.",
+            Rant:"Write a short college rant about finals dining hall parking group projects or dorm life.",
+            Missed:"Write a missed connection post from a college campus. A brief moment with a stranger at a specific campus spot."
+          };
+          const t = await callClaude(prompts[cat]);
+          setText(t);
+        } catch(e) { showToast("AI generation failed. Check your API key.","error"); }
+        setGen(false);
+      };
+
+      const submit = () => {
+        if(!text.trim()) return;
+        onPost({id:uid(),text:text.trim(),cat,anon:pick(ANON_NAMES),color:pick(COLORS),likes:0,likedBy:[],comments:[],ts:Date.now(),reported:false,topBadge:false,userId});
+        setText(""); setOpen(false);
+      };
+
+      return (
+        <div className="composer">
+          <div className="composer-title">🎭 Post Anonymously
+            <button className="ai-gen-btn" onClick={generate} disabled={gen}>
+              {gen?<span className="loading-dots"><span>●</span><span>●</span><span>●</span></span>:<>✦ AI Generate</>}
+            </button>
+          </div>
+          {!open&&!text&&<button className="btn btn-ghost" onClick={()=>setOpen(true)} style={{fontSize:14,color:"var(--muted)",justifyContent:"flex-start"}}>Share something anonymously…</button>}
+          {(open||text)&&(
+            <>
+              <textarea placeholder="What's on your mind? Your identity is completely hidden." value={text} onChange={e=>setText(e.target.value)} rows={3}/>
+              <div className="composer-row">
+                <div className="cat-select">
+                  {CATS.map(c=><button key={c} className={cat===c?`sel-${c}`:""} onClick={()=>setCat(c)}>{CAT_EMOJI[c]} {c}</button>)}
+                </div>
+                <button className="btn btn-primary btn-sm" onClick={submit} disabled={!text.trim()}>Post</button>
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    // ─── Post Card ────────────────────────────────────────────────────────────
+    function PostCard({post,onLike,onComment,onReport,liked}) {
+      const [showComments,setShowComments] = useState(false);
+      const [commentText,setCommentText] = useState("");
+      const submitComment = () => { if(!commentText.trim()) return; onComment(post.id,commentText.trim()); setCommentText(""); };
+      return (
+        <div className="card">
+          <div className="card-top">
+            <div className="anon-id">
+              <div className="anon-dot" style={{background:post.color+"22",color:post.color}}>{post.anon[0]}</div>
+              <span style={{color:post.color}}>{post.anon}</span>
+              {post.topBadge&&<span className="top-badge">🏆 Top</span>}
+            </div>
+            <span className={`cat-tag ${post.cat}`}>{CAT_EMOJI[post.cat]} {post.cat}</span>
+          </div>
+          <div className="card-text">{post.text}</div>
+          <div className="card-actions">
+            <button className={`action-btn${liked?" liked":""}`} onClick={()=>onLike(post.id)}>{liked?"♥":"♡"} {post.likes}</button>
+            <button className="action-btn" onClick={()=>setShowComments(s=>!s)}>💬 {post.comments.length}</button>
+            <button className="action-btn" onClick={()=>onReport(post.id)}>⚑ Report</button>
+            <span className="time-stamp">{timeAgo(post.ts)}</span>
+          </div>
+          {showComments&&(
+            <div className="comments-section">
+              {post.comments.map(c=>(
+                <div key={c.id} className="comment">
+                  <div style={{width:26,height:26,borderRadius:"50%",background:c.color+"22",color:c.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,flexShrink:0,fontWeight:700}}>{c.anon[0]}</div>
+                  <div className="comment-body"><div className="comment-anon" style={{color:c.color}}>{c.anon}</div><div className="comment-text">{c.text}</div></div>
+                </div>
+              ))}
+              <div className="comment-input-row">
+                <input className="comment-input" placeholder="Reply anonymously…" value={commentText} onChange={e=>setCommentText(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submitComment()}/>
+                <button className="btn btn-primary btn-sm" onClick={submitComment}>↑</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─── Daily Top ────────────────────────────────────────────────────────────
+    function DailyPage({topPosts,onLike,onComment,onReport,userId}) {
+      return (
+        <>
+          <div className="feed-header"><div className="feed-title">🔥 Daily Top Confessions</div><div className="feed-sub">The posts that hit different today</div></div>
+          <div className="stats-grid">
+            <div className="stat-card"><div className="stat-num" style={{color:"var(--accent)"}}>{topPosts.reduce((s,p)=>s+p.likes,0)}+</div><div className="stat-label">Total likes today</div></div>
+            <div className="stat-card"><div className="stat-num" style={{color:"var(--crush)"}}>{topPosts.reduce((s,p)=>s+p.comments.length,0)}</div><div className="stat-label">Comments today</div></div>
+          </div>
+          {topPosts.map((p,i)=>(
+            <div key={p.id} style={{position:"relative"}}>
+              <div style={{position:"absolute",top:-8,left:16,zIndex:2,fontFamily:"var(--font-head)",fontSize:32,fontWeight:800,color:i===0?"var(--yellow)":i===1?"var(--muted)":"var(--rant)",lineHeight:1}}>#{i+1}</div>
+              <div style={{paddingTop:20}}><PostCard post={p} onLike={onLike} onComment={onComment} onReport={onReport} liked={p.likedBy.includes(userId||"")}/></div>
+            </div>
+          ))}
+        </>
+      );
+    }
+
+    // ─── Polls ────────────────────────────────────────────────────────────────
+    function PollsPage({poll,onVote,showToast}) {
+      const total = poll.votes.reduce((s,v)=>s+v,0);
+      return (
+        <>
+          <div className="feed-header"><div className="feed-title">📊 Campus Polls</div><div className="feed-sub">What does Westbrook think?</div></div>
+          <div className="card">
+            <div style={{fontFamily:"var(--font-head)",fontSize:17,fontWeight:700,marginBottom:16}}>{poll.q}</div>
+            {poll.opts.map((o,i)=>{
+              const pct = total?Math.round(poll.votes[i]/total*100):0;
+              return (
+                <div key={i} className={`poll-option${poll.userVote!==null?" voted":""}`} onClick={()=>{onVote(i);if(poll.userVote===null)showToast("Vote cast! 📊");}}>
+                  <div className="poll-bar" style={{width:`${pct}%`}}/>
+                  <div className="poll-label"><span>{o}</span>{poll.userVote!==null&&<span className="poll-pct">{pct}%</span>}</div>
+                </div>
+              );
+            })}
+            <p style={{fontSize:12,color:"var(--muted)",marginTop:12}}>{total} votes total</p>
+          </div>
+          <div className="card" style={{opacity:0.6}}>
+            <div style={{fontFamily:"var(--font-head)",fontSize:16,fontWeight:700,marginBottom:8}}>Next Poll drops at midnight 🌙</div>
+            <p style={{fontSize:14,color:"var(--muted)"}}>Check back tomorrow for a fresh poll — submitted by your fellow Westbrook students.</p>
+          </div>
+        </>
+      );
+    }
+
+    function PollWidget({poll,onVote}) {
+      const total = poll.votes.reduce((s,v)=>s+v,0);
+      return (
+        <div className="panel-card">
+          <div className="panel-title">📊 Today's Poll</div>
+          <p style={{fontSize:13,color:"var(--muted)",marginBottom:10,lineHeight:1.4}}>{poll.q}</p>
+          {poll.opts.slice(0,2).map((o,i)=>{
+            const pct=total?Math.round(poll.votes[i]/total*100):0;
+            return (
+              <div key={i} className={`poll-option${poll.userVote!==null?" voted":""}`} onClick={()=>onVote(i)} style={{marginBottom:6}}>
+                <div className="poll-bar" style={{width:`${pct}%`}}/>
+                <div className="poll-label" style={{fontSize:12}}><span>{o}</span>{poll.userVote!==null&&<span className="poll-pct">{pct}%</span>}</div>
+              </div>
+            );
+          })}
+          <p style={{fontSize:11,color:"var(--muted)",marginTop:6}}>{total} votes · See all options →</p>
+        </div>
+      );
+    }
+
+    // ─── Crush Match ──────────────────────────────────────────────────────────
+    function CrushPage({crushName,setCrushName,onSubmit,matchResult}) {
+      return (
+        <>
+          <div className="feed-header"><div className="feed-title">💜 Secret Crush Match</div><div className="feed-sub">Tell us anonymously — we'll only reveal if it's mutual</div></div>
+          <div className="card" style={{background:"linear-gradient(135deg,rgba(255,107,157,0.08),rgba(176,107,255,0.06))",borderColor:"rgba(255,107,157,0.2)"}}>
+            <p style={{fontSize:14,lineHeight:1.7,color:"var(--muted)",marginBottom:20}}>Enter someone's first name below. If they also enter your name, we'll notify you both — but only if it's mutual. 🤫</p>
+            <div className="field"><label>Their Name (first name only)</label>
+              <input style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,padding:"12px 14px",color:"var(--text)",fontFamily:"var(--font-body)",fontSize:14,outline:"none",width:"100%"}}
+                placeholder="e.g. Jordan…" value={crushName} onChange={e=>setCrushName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&onSubmit()}/></div>
+            <button className="btn btn-primary" onClick={onSubmit} style={{marginTop:4}}>Register My Crush 💌</button>
+            {matchResult===crushName&&crushName&&(
+              <div className="match-msg" style={{marginTop:16}}>💚 It's a match! You and {crushName} both like each other!</div>
+            )}
+            {matchResult===null&&(
+              <div className="match-msg" style={{marginTop:16,background:"rgba(176,107,255,0.1)",borderColor:"rgba(176,107,255,0.25)",color:"var(--accent)"}}>💜 Crush registered secretly. If they feel the same, you'll both know!</div>
+            )}
+          </div>
+          <div className="card">
+            <div style={{fontFamily:"var(--font-head)",fontSize:16,fontWeight:700,marginBottom:12}}>How it works</div>
+            {["You enter someone's name — they never know unless it's mutual","They enter your name in their own session","Only when BOTH entries match do we notify you","Your identity stays hidden even after a match until you both choose to reveal"].map((s,i)=>(
+              <div key={i} style={{display:"flex",gap:12,alignItems:"flex-start",marginBottom:12}}>
+                <div style={{width:24,height:24,borderRadius:"50%",background:"rgba(176,107,255,0.15)",color:"var(--accent)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,flexShrink:0}}>{i+1}</div>
+                <p style={{fontSize:14,color:"var(--muted)",lineHeight:1.5,paddingTop:2}}>{s}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    // ─── Profile ──────────────────────────────────────────────────────────────
+    function ProfilePage({user,posts}) {
+      return (
+        <>
+          <div className="feed-header"><div className="feed-title">◎ My Anonymous Posts</div><div className="feed-sub">Only you can see this view</div></div>
+          <div className="stats-grid">
+            <div className="stat-card"><div className="stat-num" style={{color:"var(--accent)"}}>{posts.length}</div><div className="stat-label">Posts made</div></div>
+            <div className="stat-card"><div className="stat-num" style={{color:"var(--crush)"}}>{posts.reduce((s,p)=>s+p.likes,0)}</div><div className="stat-label">Total hearts</div></div>
+          </div>
+          {posts.length===0
+            ?<div className="empty"><div className="empty-icon">🎭</div><h3>No posts yet</h3><p>Your anonymous confessions will appear here</p></div>
+            :posts.map(p=>(
+              <div key={p.id} className="card">
+                <div className="card-top"><span className={`cat-tag ${p.cat}`}>{CAT_EMOJI[p.cat]} {p.cat}</span><span style={{fontSize:12,color:"var(--muted)"}}>{timeAgo(p.ts)}</span></div>
+                <div className="card-text">{p.text}</div>
+                <div style={{fontSize:13,color:"var(--muted)"}}>{p.likes} likes · {p.comments.length} comments</div>
+              </div>
+            ))
+          }
+        </>
+      );
+    }
+
+    // ─── Report Modal ─────────────────────────────────────────────────────────
+    function ReportModal({onClose,onReport}) {
+      const reasons=["Harassment or bullying","Hate speech or discrimination","Sharing personal/private info","Spam or misleading content","Other"];
+      return (
+        <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+          <div className="modal">
+            <div className="modal-title">⚑ Report Post</div>
+            <div className="modal-sub">Help keep our campus safe. Reports are anonymous.</div>
+            {reasons.map(r=><div key={r} className="report-option" onClick={()=>onReport(r)}>{r}</div>)}
+            <button className="btn btn-ghost" style={{marginTop:12}} onClick={onClose}>Cancel</button>
+          </div>
+        </div>
+      );
+    }
+
+    function EmptyState({cat}) {
+      return (
+        <div className="empty">
+          <div className="empty-icon">{cat==="all"?"✦":CAT_EMOJI[cat]||"🎭"}</div>
+          <h3>No {cat==="all"?"posts":cat.toLowerCase()} yet</h3>
+          <p>Be the first to post in this category</p>
+        </div>
+      );
+    }
+
+    // ─── Mount ────────────────────────────────────────────────────────────────
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
